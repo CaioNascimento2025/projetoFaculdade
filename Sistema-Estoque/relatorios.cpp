@@ -1,5 +1,8 @@
+
 #include "sistema.h"
-#include <iomanip>
+#include <limits>
+#include <cmath>
+
 
 void exibirMenu()
 {
@@ -16,17 +19,19 @@ void exibirMenu()
     cout << "0 - Sair\n";
 }
 
+
+
 void gerarRelatorio()
 {
     if (totalProdutos == 0)
     {
-        cout<<"==========================================="<<endl;
-        cout << "Nenhum produto cadastrado!"<<endl;
-        cout<<"==========================================="<<endl;
+        cout << "===========================================" << endl;
+        cout << "Nenhum produto cadastrado!" << endl;
+        cout << "===========================================" << endl;
         return;
     }
 
-    int totalUnidades = 0;
+    long long totalUnidades = 0;
     int produtosEstoqueBaixo = 0;
 
     double valorEstoque = 0.0;
@@ -36,11 +41,34 @@ void gerarRelatorio()
 
     for (int i = 0; i < totalProdutos; i++)
     {
-        // Somar todas as unidades
+        // Verificar possível estouro na soma das unidades
+        if (quantidade[i] >
+            numeric_limits<long long>::max() - totalUnidades)
+        {
+            cout << "Erro: limite de unidades ultrapassado!" << endl;
+            return;
+        }
+
         totalUnidades += quantidade[i];
 
-        // Calcular valor total do estoque
-        valorEstoque += preco[i] * quantidade[i];
+        // Calcular o valor financeiro do produto
+        double valorProduto = preco[i] * quantidade[i];
+
+        // Verificar se o cálculo produziu infinito ou NaN
+        if (!isfinite(valorProduto))
+        {
+            cout << "Erro: valor financeiro fora do limite!" << endl;
+            return;
+        }
+
+        // Verificar possível estouro na soma financeira
+        if (valorProduto > numeric_limits<double>::max() - valorEstoque)
+        {
+            cout << "Erro: valor total do estoque ultrapassou o limite!" << endl;
+            return;
+        }
+
+        valorEstoque += valorProduto;
 
         // Identificar maior estoque
         if (quantidade[i] > quantidade[maiorEstoque])
@@ -63,27 +91,27 @@ void gerarRelatorio()
 
     cout << fixed << setprecision(2);
 
-    cout <<endl<< "========== RELATORIO DO ESTOQUE =========="<<endl;
+    cout << endl << "========== RELATORIO DO ESTOQUE ==========" << endl;
 
-    cout <<endl<< "Quantidade de produtos cadastrados: "
+    cout << endl << "Quantidade de produtos cadastrados: "
          << totalProdutos << endl;
 
     cout << "Quantidade total de unidades: "
          << totalUnidades << endl;
 
     cout << "Valor total do estoque: R$ "
-         <<fixed<<setprecision(2)<< valorEstoque << endl;
+         << valorEstoque << endl;
 
     cout << "Produto com maior estoque: "
          << nome[maiorEstoque]
-         << " (" << quantidade[maiorEstoque] << " unidades)"<<endl;
+         << " (" << quantidade[maiorEstoque] << " unidades)" << endl;
 
     cout << "Produto com menor estoque: "
          << nome[menorEstoque]
-         << " (" << quantidade[menorEstoque] << " unidades)"<<endl;
+         << " (" << quantidade[menorEstoque] << " unidades)" << endl;
 
     cout << "Produtos com estoque baixo: "
          << produtosEstoqueBaixo << endl;
 
-    cout <<endl<< "=========================================="<<endl;
+    cout << endl << "==========================================" << endl;
 }

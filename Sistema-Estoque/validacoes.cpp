@@ -1,113 +1,123 @@
 
 #include "sistema.h"
 #include <limits>
+#include <charconv>
+#include <string>
+#include <cmath>
+#include <stdexcept>
 
-int validarInteiro(void (*funcao)(),string mensagem)
+int validarInteiro(void (*funcao)(), string mensagem)
 {
     int numero;
+    string entrada;
 
     while (true)
     {
-        if(mensagem == " "){
-          cout<<endl;
-          funcao();
-        }else{
-          cout<<endl;
-          cout<<mensagem<<endl;
-        }
- 
-        cout << "\nEscolha uma opcao: ";
-        cin >> numero;
-
-        if (cin.fail())
+        if (mensagem == " ")
         {
-            cout<<"==============================================="<<endl;
-            cout << "Digite apenas numeros inteiros!\n";
-            cout<<"==============================================="<<endl;
+            cout << endl;
+            funcao();
+        }
+        else
+        {
+            cout << endl << mensagem << endl;
+        }
 
+        cout << "\nEscolha uma opcao: ";
+
+        if (!getline(cin, entrada))
+        {
             cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             continue;
         }
 
-        if (cin.peek() != '\n' && cin.peek() != EOF)
-        {
-            cout<<"=============================================="<<endl; 
-            cout << "Nao misture numeros com letras!\n";
-            cout<<"=============================================="<<endl;
+        // Converter e verificar os limites do int
+        auto resultado = from_chars(
+            entrada.data(),
+            entrada.data() + entrada.size(),
+            numero
+        );
 
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        if (resultado.ec != errc{} ||
+            resultado.ptr != entrada.data() + entrada.size())
+        {
+            cout << "===============================================" << endl;
+            cout << "Numero invalido ou acima do limite permitido!" << endl;
+            cout << "===============================================" << endl;
             continue;
         }
 
         if (numero < 0)
         {
-            cout<<"==========================================="<<endl;
-            cout << "Numero invalido!\n";
-            cout<<"==========================================="<<endl;
+            cout << "===============================================" << endl;
+            cout << "Numero invalido!" << endl;
+            cout << "===============================================" << endl;
             continue;
         }
-
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
         return numero;
     }
 }
 
-double validarDouble(void (*funcao)(),string mensagem)
+
+double validarDouble(void (*funcao)(), string mensagem)
 {
     double numero;
+    string entrada;
 
     while (true)
-    {	
-        if(mensagem == " "){
-          cout<<endl;
-          funcao();
-        }else{
-          cout<<endl;
-          cout<< mensagem<<endl;
+    {
+        if (mensagem == " ")
+        {
+            cout << endl;
+            funcao();
+        }
+        else
+        {
+            cout << endl << mensagem << endl;
         }
 
-        cin >> numero;
+        cout << "Digite um valor decimal: ";
 
-        // Primeiro erro: entrada inválida
-        if (cin.fail())
+        if (!getline(cin, entrada))
         {
-            cout<<"=========================================================="<<endl;
-            cout << "\nErro: digite um numero decimal valido!\n";
-            cout<<"=========================================================="<<endl;
-
             cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
             continue;
         }
 
-        // Segundo erro: letras ou caracteres após o número
-        if (cin.peek() != '\n' && cin.peek() != EOF)
+        try
         {
-            cout<<"========================================================================"<<endl;
-            cout << "\nErro: nao misture numeros com letras ou caracteres!\n";
-            cout<<"========================================================================"<<endl;
+            size_t posicao;
 
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            numero = stod(entrada, &posicao);
 
+            // Verificar caracteres após o número
+            if (posicao != entrada.size())
+            {
+                throw invalid_argument("Entrada invalida");
+            }
+
+            // Impedir infinito e NaN
+            if (!isfinite(numero))
+            {
+                throw out_of_range("Valor fora do limite");
+            }
+        }
+        catch (const exception&)
+        {
+            cout << "==============================================" << endl;
+            cout << "Numero invalido ou fora do limite permitido!" << endl;
+            cout << "==============================================" << endl;
             continue;
         }
 
-        // Terceiro erro: número menor ou igual a zero
         if (numero <= 0)
         {
-            cout<<"======================================================"<<endl;
-            cout << "\nErro: o valor deve ser maior que zero!\n";
-            cout<<"======================================================"<<endl;
-
+            cout << "==============================================" << endl;
+            cout << "O valor deve ser maior que zero!" << endl;
+            cout << "==============================================" << endl;
             continue;
         }
-
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
         return numero;
     }
