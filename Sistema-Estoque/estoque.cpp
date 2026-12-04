@@ -1,6 +1,7 @@
 
 #include "sistema.h"
 #include <limits>
+#include <cmath>
 
 void entradaEstoque()
 {
@@ -9,8 +10,12 @@ void entradaEstoque()
     bool encontrado = false;
     int posicao = -1;
 
-    codigoBusca = validarInteiro(exibirMenu, "Código do Produto: ");
+    codigoBusca = validarInteiro(
+        exibirMenu,
+        "Código do Produto: "
+    );
 
+    // Localizar produto
     for (int i = 0; i < totalProdutos; i++)
     {
         if (codigoBusca == codigo[i])
@@ -42,7 +47,7 @@ void entradaEstoque()
             return;
         }
 
-        // Verificar possível estouro de int antes da soma
+        // Verificar estouro antes de atualizar o estoque
         if (quantidadeEntrada >
             numeric_limits<int>::max() - quantidade[posicao])
         {
@@ -70,7 +75,10 @@ void realizarVenda()
     string texto1 = "\n===== REGISTRAR VENDA =====\n";
     string texto2 = "Código do Produto";
 
-    codigoBusca = validarInteiro(exibirMenu, texto1 + texto2);
+    codigoBusca = validarInteiro(
+        exibirMenu,
+        texto1 + texto2
+    );
 
     // Localizar produto
     for (int i = 0; i < totalProdutos; i++)
@@ -93,7 +101,9 @@ void realizarVenda()
     cout << "Produto: " << nome[posicao] << endl;
     cout << "Preco unitario: R$ "
          << fixed << setprecision(2) << preco[posicao] << endl;
-    cout << "Estoque atual: " << quantidade[posicao] << endl;
+
+    cout << "Estoque atual: "
+         << quantidade[posicao] << endl;
 
     quantidadeVenda = validarInteiro(
         exibirMenu,
@@ -112,7 +122,21 @@ void realizarVenda()
     // Verificar estoque disponível
     if (quantidadeVenda <= quantidade[posicao])
     {
+        // Verificar possível estouro no cálculo financeiro
+        if (preco[posicao] >
+            numeric_limits<double>::max() / quantidadeVenda)
+        {
+            cout << "Erro: valor da venda ultrapassa o limite permitido!" << endl;
+            return;
+        }
+
         double total = preco[posicao] * quantidadeVenda;
+
+        if (!isfinite(total))
+        {
+            cout << "Erro: valor da venda invalido!" << endl;
+            return;
+        }
 
         // Atualizar estoque
         quantidade[posicao] -= quantidadeVenda;
@@ -120,10 +144,17 @@ void realizarVenda()
         cout << endl << "===== VENDA REALIZADA =====" << endl;
         cout << "Produto: " << nome[posicao] << endl;
         cout << "Quantidade: " << quantidadeVenda << endl;
+
         cout << "Valor unitario: R$ "
-             << fixed << setprecision(2) << preco[posicao] << endl;
-        cout << "Total: R$ " << fixed << setprecision(2) << total << endl;
-        cout << "Estoque restante: " << quantidade[posicao] << endl;
+             << fixed << setprecision(2)
+             << preco[posicao] << endl;
+
+        cout << "Total: R$ "
+             << fixed << setprecision(2)
+             << total << endl;
+
+        cout << "Estoque restante: "
+             << quantidade[posicao] << endl;
     }
     else
     {
